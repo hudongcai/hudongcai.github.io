@@ -23,6 +23,16 @@ WEEK_DIR = SCRIPT_DIR / "week"
 # 六大板块ID映射
 SECTION_IDS = ["01", "02", "03", "04", "05", "06"]
 
+# 板块标准标题：内容JSON未提供 section_title 时用它兜底，避免标题被替换成空
+SECTION_TITLES = {
+    "01": "政策新规",
+    "02": "市场商机",
+    "03": "产品技术",
+    "04": "应用案例",
+    "05": "标准规范",
+    "06": "热点新闻",
+}
+
 
 def load_content_json(json_file):
     """加载内容JSON"""
@@ -67,6 +77,9 @@ def fill_html_content(html_file, content_data):
 
             items_html = create_content_items(items)
 
+            # 板块标题：优先用内容JSON里的 section_title，缺失时用标准标题兜底
+            section_title = items[0].get("section_title") or SECTION_TITLES.get(section_id, "")
+
             # 查找并替换该板块内容
             section_pattern = re.compile(
                 rf'      <!-- {section_id} [^>]+ -->\n'
@@ -78,9 +91,9 @@ def fill_html_content(html_file, content_data):
                 re.DOTALL
             )
 
-            new_section_html = f'''      <!-- {section_id} {items[0].get("section_title", "")} -->
+            new_section_html = f'''      <!-- {section_id} {section_title} -->
       <div class="content-section">
-        <h2 class="section-title"><span class="num">{section_id}</span> {items[0].get("section_title", "")}</h2>
+        <h2 class="section-title"><span class="num">{section_id}</span> {section_title}</h2>
         <div class="content-list">{items_html}
         </div>
       </div>'''
